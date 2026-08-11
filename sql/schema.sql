@@ -81,3 +81,60 @@ CREATE TABLE products (
 );
 CREATE INDEX idx_products_category
 ON products(category_id);
+-- ============================================
+-- CARTS
+-- ============================================
+
+CREATE TABLE carts (
+    cart_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    user_id INT NOT NULL,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_cart_user
+        UNIQUE (user_id),
+
+    CONSTRAINT fk_cart_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+-- ============================================
+-- CART ITEMS
+-- ============================================
+
+CREATE TABLE cart_items (
+    cart_item_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    cart_id INT NOT NULL,
+
+    product_id INT NOT NULL,
+
+    quantity INT NOT NULL DEFAULT 1,
+
+    added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_cart_product
+        UNIQUE (cart_id, product_id),
+
+    CONSTRAINT chk_cart_item_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT fk_cart_item_cart
+        FOREIGN KEY (cart_id)
+        REFERENCES carts(cart_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_cart_item_product
+        FOREIGN KEY (product_id)
+        REFERENCES products(product_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+CREATE INDEX idx_cart_items_product
+ON cart_items(product_id);
