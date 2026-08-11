@@ -138,3 +138,128 @@ CREATE TABLE cart_items (
 );
 CREATE INDEX idx_cart_items_product
 ON cart_items(product_id);
+-- ============================================
+-- ORDERS
+-- ============================================
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    user_id INT NOT NULL,
+
+    total_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT chk_order_total
+        CHECK (total_amount >= 0),
+
+    CONSTRAINT chk_order_status
+        CHECK (
+            status IN (
+                'PENDING',
+                'CONFIRMED',
+                'SHIPPED',
+                'DELIVERED',
+                'CANCELLED'
+            )
+        ),
+
+    CONSTRAINT fk_order_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+-- ============================================
+-- ORDER ITEMS
+-- ============================================
+
+CREATE TABLE order_items (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    order_id INT NOT NULL,
+
+    product_id INT NOT NULL,
+
+    quantity INT NOT NULL,
+
+    unit_price DECIMAL(10, 2) NOT NULL,
+
+    subtotal DECIMAL(10, 2) NOT NULL,
+
+    CONSTRAINT chk_order_item_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT chk_order_item_unit_price
+        CHECK (unit_price >= 0),
+
+    CONSTRAINT chk_order_item_subtotal
+        CHECK (subtotal >= 0),
+
+    CONSTRAINT fk_order_item_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(order_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_order_item_product
+        FOREIGN KEY (product_id)
+        REFERENCES products(product_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+CREATE INDEX idx_order_items_order
+ON order_items(order_id);
+CREATE INDEX idx_orders_user
+ON orders(user_id);
+-- ============================================
+-- ORDER STATUS HISTORY
+-- ============================================
+
+CREATE TABLE order_status_history (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    order_id INT NOT NULL,
+
+    old_status VARCHAR(20),
+
+    new_status VARCHAR(20) NOT NULL,
+
+    changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT chk_history_new_status
+        CHECK (
+            new_status IN (
+                'PENDING',
+                'CONFIRMED',
+                'SHIPPED',
+                'DELIVERED',
+                'CANCELLED'
+            )
+        ),
+
+    CONSTRAINT chk_history_old_status
+        CHECK (
+            old_status IS NULL
+            OR old_status IN (
+                'PENDING',
+                'CONFIRMED',
+                'SHIPPED',
+                'DELIVERED',
+                'CANCELLED'
+            )
+        ),
+
+    CONSTRAINT fk_history_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(order_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+CREATE INDEX idx_order_history_order
+ON order_status_history(order_id);
