@@ -29,3 +29,22 @@ class ProductService:
             )
 
         return self.product_dao.add_product(product)
+
+    def get_all_products(self):
+        return self.product_dao.get_all_products()
+
+    def get_product_by_id(self, product_id):
+
+        if product_id <= 0:
+            raise ProductValidationError(
+                "Invalid product ID"
+            )
+
+        product = self.product_dao.get_product_by_id(product_id)
+
+        if product is None:
+            raise ProductValidationError(
+                "Product not found"
+            )
+
+        return product
