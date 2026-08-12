@@ -100,3 +100,68 @@ class ProductDAO:
         connection.close()
 
         return product
+
+    
+    def update_product(self, product):
+        connection = get_connection()
+
+        if connection is None:
+            return None
+
+        cursor = connection.cursor()
+
+        query = """
+            UPDATE products
+            SET
+                product_name = %s,
+                description = %s,
+                price = %s,
+                stock_quantity = %s,
+                category_id = %s
+            WHERE product_id = %s
+              AND is_active = TRUE
+        """
+
+        values = (
+            product.product_name,
+            product.description,
+            product.price,
+            product.stock_quantity,
+            product.category_id,
+            product.product_id
+        )
+
+        cursor.execute(query, values)
+        connection.commit()
+
+        affected_rows = cursor.rowcount
+
+        cursor.close()
+        connection.close()
+
+        return affected_rows > 0
+
+    def deactivate_product(self, product_id):
+        connection = get_connection()
+
+        if connection is None:
+            return None
+
+        cursor = connection.cursor()
+
+        query = """
+            UPDATE products
+            SET is_active = FALSE
+            WHERE product_id = %s
+              AND is_active = TRUE
+        """
+
+        cursor.execute(query, (product_id,))
+        connection.commit()
+
+        affected_rows = cursor.rowcount
+
+        cursor.close()
+        connection.close()
+
+        return affected_rows > 0

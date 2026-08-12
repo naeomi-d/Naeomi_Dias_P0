@@ -5,8 +5,10 @@ class Product:
         description,
         price,
         stock_quantity,
-        category_id
+        category_id,
+        product_id=None
     ):
+        self.product_id = product_id
         self.product_name = product_name
         self.description = description
         self.price = price
