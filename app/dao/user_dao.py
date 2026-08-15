@@ -1,5 +1,6 @@
 from config.database import get_connection
 
+
 class UserDAO:
 
     def create_user(self, user):
@@ -9,36 +10,34 @@ class UserDAO:
             return None
 
         cursor = connection.cursor()
+        try:
+            query = """
+                INSERT INTO users
+                (
+                    name,
+                    email,
+                    password_hash,
+                    role,
+                    is_active
+                )
+                VALUES (%s, %s, %s, %s, %s)
+            """
 
-        query = """
-            INSERT INTO users
-            (
-                name,
-                email,
-                password_hash,
-                role,
-                is_active
+            values = (
+                user.name,
+                user.email,
+                user.password_hash,
+                user.role,
+                user.is_active
             )
-            VALUES (%s, %s, %s, %s, %s)
-        """
 
-        values = (
-            user.name,
-            user.email,
-            user.password_hash,
-            user.role,
-            user.is_active
-        )
+            cursor.execute(query, values)
+            connection.commit()
 
-        cursor.execute(query, values)
-        connection.commit()
-
-        user_id = cursor.lastrowid
-
-        cursor.close()
-        connection.close()
-
-        return user_id
+            return cursor.lastrowid
+        finally:
+            cursor.close()
+            connection.close()
 
     def get_user_by_email(self, email):
         connection = get_connection()
@@ -47,26 +46,50 @@ class UserDAO:
             return None
 
         cursor = connection.cursor(dictionary=True)
+        try:
+            query = """
+                SELECT
+                    user_id,
+                    name,
+                    email,
+                    password_hash,
+                    role,
+                    is_active,
+                    created_at,
+                    updated_at
+                FROM users
+                WHERE email = %s
+            """
 
-        query = """
-            SELECT
-                user_id,
-                name,
-                email,
-                password_hash,
-                role,
-                is_active,
-                created_at,
-                updated_at
-            FROM users
-            WHERE email = %s
-        """
+            cursor.execute(query, (email,))
+            return cursor.fetchone()
+        finally:
+            cursor.close()
+            connection.close()
 
-        cursor.execute(query, (email,))
+    def get_user_by_id(self, user_id):
+        connection = get_connection()
 
-        user = cursor.fetchone()
+        if connection is None:
+            return None
 
-        cursor.close()
-        connection.close()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            query = """
+                SELECT
+                    user_id,
+                    name,
+                    email,
+                    role,
+                    is_active,
+                    created_at,
+                    updated_at
+                FROM users
+                WHERE user_id = %s
+            """
 
-        return user
+            cursor.execute(query, (user_id,))
+            return cursor.fetchone()
+        finally:
+            cursor.close()
+            connection.close()

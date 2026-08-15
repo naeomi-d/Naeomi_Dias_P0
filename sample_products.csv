@@ -1,0 +1,9 @@
+product_name,description,price,stock_quantity,category_id
+Gaming Laptop,15.6 inch high performance gaming laptop,75000.00,10,1
+Wireless Mouse,Ergonomic 2.4GHz optical mouse,899.00,25,1
+Mechanical Keyboard,RGB backlit mechanical switches,2499.00,15,1
+Noise Cancelling Headphones,Wireless over-ear headphones,4999.00,20,1
+Cotton Graphic T-Shirt,100% breathable organic cotton,599.00,30,2
+Slim Fit Denim Jeans,Stretchable classic denim,1499.00,18,2
+Stainless Steel Water Bottle,Insulated 1 liter bottle,699.00,40,3
+Ceramic Coffee Mug,Microwave safe 350ml mug,-299.00,50,3
